@@ -36,15 +36,15 @@ The system is built as **three decoupled layers**. This separation is intentiona
 │  │          (.github/agents/qtest.agent.md)                  │  │
 │  │                                                           │  │
 │  │  ┌─────────────────┐     ┌─────────────────────────────┐  │  │
-│  │  │  LAYER 1         │     │  LAYER 2                    │  │  │
-│  │  │  Orchestration   │     │  Rules Engine               │  │  │
+│  │  │  LAYER 1        │     │  LAYER 2                    │  │  │
+│  │  │  Orchestration  │     │  Rules Engine               │  │  │
 │  │  │                 │     │                             │  │  │
-│  │  │  • 5-step       │     │  • Coverage requirements   │  │  │
-│  │  │    workflow      │     │  • Boundary value analysis │  │  │
-│  │  │  • 3 generation │     │  • Equivalence partitioning│  │  │
-│  │  │    modes (A/B/C)│     │  • Consolidation rules     │  │  │
-│  │  │  • User         │     │  • Formatting standards    │  │  │
-│  │  │    interaction  │     │  • Anti-patterns           │  │  │
+│  │  │  • 5-step       │     │  • Coverage requirements    │  │  │
+│  │  │    workflow     │     │  • Boundary value analysis  │  │  │
+│  │  │  • 3 generation │     │  • Equivalence partitioning │  │  │
+│  │  │    modes (A/B/C)│     │  • Consolidation rules      │  │  │
+│  │  │  • User         │     │  • Formatting standards     │  │  │
+│  │  │    interaction  │     │  • Anti-patterns            │  │  │
 │  │  └─────────────────┘     └─────────────────────────────┘  │  │
 │  └───────────────────────────────────────────────────────────┘  │
 │                              │                                  │
@@ -111,15 +111,15 @@ The system is built as **three decoupled layers**. This separation is intentiona
 |-------------|---------|
 | **VS Code** | Latest stable version |
 | **GitHub Copilot** | Active subscription with Copilot Chat enabled |
-| **QTest MCP Server** | An MCP server that connects to the QTest API (see [MCP Server Setup](#mcp-server-setup)) |
-| **Figma MCP** | *(Optional)* Only needed for Mode B and C. [Setup guide](https://developers.figma.com/docs/figma-mcp-server/) |
+| **QTest MCP Server** | An MCP server that connects to the QTest API (see [QTest MCP Server Setup](https://docs.tricentis.com/qtest-saas/content/manager/ai_integration/connect_qtest_mcp.htm) and [MCP Server set up in VS code](https://code.visualstudio.com/docs/copilot/customization/mcp-servers#_configure-the-mcpjson-file)) |
+| **Figma MCP** | *(Optional)* Only needed for Mode B and C. [Setup guide](https://developers.figma.com/docs/figma-mcp-server/remote-server-installation/#vs-code) |
 
 ### Setup
 
 **1. Clone the repository**
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/copilot-qtest-testcase-agent.git
+git clone https://github.com/AqsaEmumba/copilot-qtest-testcase-agent.git
 ```
 
 **2. Configure your QTest project ID**
@@ -134,20 +134,22 @@ Open `.github/agents/qtest.agent.md` and replace `YOUR_PROJECT_ID` with your act
 
 **3. Fill in your product context**
 
-Edit `.mcp/project_context.md` with your product's details — features, user roles, terminology. The agent loads this automatically to improve test case quality. A commented-out example is included in the file.
+Edit `.mcp/project_context.md` with your product's details — features, user roles, terminology. The agent loads this automatically to improve test case quality.
 
-**4. Configure MCP servers**
+**4. Configure MCP server and Figma MCP server**
 
-Set up the QTest MCP server in your VS Code MCP configuration (user-level, not in the repo — keeps credentials secure):
+Set up the QTest MCP server and Figma MCP server (if you need to incorporate design while creating testcases) using the links provided above:
 
 ```jsonc
-// ~/Library/Application Support/Code/User/mcp.json  (macOS)
-// %APPDATA%/Code/User/mcp.json                      (Windows)
 {
   "servers": {
     "qtest-mcp-server": {
       // Configure per your QTest MCP server's documentation
-    }
+    },
+    "figma": {
+       "url": "https://mcp.figma.com/mcp",
+       "type": "http"
+     }
   }
 }
 ```
@@ -171,7 +173,7 @@ The agent follows a strict 5-step workflow:
 | **1. Input Intake** | Accept requirement and/or Figma link | Determines generation mode (A, B, or C) |
 | **2. Module Selection** | Create new or use existing QTest module | Target location for test cases |
 | **3. Test Case Generation** | Generate test cases per rules engine | Requirement analysis → consolidation → generation |
-| **4. Create in QTest** | Parallel MCP calls | Each test case rendered as Allow/Skip card for review |
+| **4. Create in QTest** | Parallel MCP calls | Testcases are presented for review and added on QTest |
 | **5. Link to Requirement** | Optional post-creation linking | Traceability back to the source requirement |
 
 ---
@@ -207,24 +209,13 @@ The architecture is designed in **three decoupled layers**. Only Layer 3 (MCP in
 | MCP server tool name (frontmatter) | ❌ | Change `qtest-mcp-server/*` → `your-tool-mcp-server/*` |
 | Project ID constant | ❌ | Replace with your tool's project identifier |
 | Module/folder hierarchy (Step 2) | ❌ | Adapt to your tool's structure (sections, folders, test plans) |
-| Create API call (Step 4) | ❌ | Map to your tool's create-testcase MCP operation |
 | Requirement linking (Step 5) | ❌ | Map to your tool's traceability model (or remove if unsupported) |
 
 ### Step-by-Step Adaptation Guide
 
 **Step 1: Get an MCP server for your TCM tool**
 
-You need an MCP server that wraps your tool's API. Options:
-
-| TCM Tool | MCP Server Status |
-|----------|------------------|
-| **QTest** | Used in this repo |
-| **TestRail** | Build your own or check community |
-| **Zephyr Scale** | Build your own or check community |
-| **Xray (Jira)** | Build your own or check community |
-| **Azure Test Plans** | Build your own or check community |
-
-If no MCP server exists for your tool, you can build one using the [MCP SDK](https://modelcontextprotocol.io/docs/tools/sdk). The server needs to expose create, read, and link operations for test cases.
+You need an MCP server that wraps your tool's API. 
 
 **Step 2: Update the `tools` array in the agent frontmatter**
 
@@ -238,13 +229,13 @@ tools: ['testrail-mcp-server/*', 'figma/*', 'read', 'search']
 
 **Step 3: Replace the project ID constant and tool-specific terminology**
 
-In the agent file, update the Constants section and replace QTest-specific terms:
+In the agent file, update the Constants section and replace QTest-specific terms. Example:
 
-| QTest Term | TestRail Equivalent | Zephyr Equivalent | Xray Equivalent |
-|-----------|-------------------|-------------------|-----------------|
-| Project ID | Project ID | Project Key | Project Key |
-| Module | Section / Suite | Folder | Test Plan |
-| Requirement | Reference | Requirement | Requirement |
+| QTest Term | TestRail Equivalent | Zephyr Equivalent |
+|-----------|-------------------|-------------------|
+| Project ID | Project ID | Project Key |
+| Module | Section / Suite | Folder |
+| Requirement | Reference | Requirement | 
 
 **Step 4: Adapt Step 2 (hierarchy) and Step 4 (creation)**
 

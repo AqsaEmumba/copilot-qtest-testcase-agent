@@ -383,21 +383,21 @@ When the **title already establishes the action, context, or location**, test st
 **❌ WRONG (redundant — repeats title context in every step):**
 
 ```
-Title: Verify that the following sections are displayed on the "Dashboard" when no non-default agent is activated:
+Title: Verify that the following sections are displayed on the "Dashboard" when user is activated:
 
 Test Steps:
 1. Check for the "Overview" section on the "Dashboard" — Expected: The "Overview" section is displayed on the "Dashboard"
-2. Check for the "Agent KPIs" section on the "Dashboard" — Expected: The "Agent KPIs" section is displayed on the "Dashboard"
+2. Check for the "Detailed Charts" section on the "Dashboard" — Expected: The "Detailed Charts" section is displayed on the "Dashboard"
 ```
 
 **✅ CORRECT (concise — title provides the frame, steps provide variants only):**
 
 ```
-Title: Verify that the following sections are displayed on the "Dashboard" when no non-default agent is activated:
+Title: Verify that the following sections are displayed on the "Dashboard" when user is activated:
 
 Test Steps:
 1. "Overview" section — Expected: Displayed
-2. "Agent KPIs" section — Expected: Displayed
+2. "Detailed Charts" section — Expected: Displayed
 ```
 
 **Rule:** If the title says _"the following X are Y on Z"_, then:

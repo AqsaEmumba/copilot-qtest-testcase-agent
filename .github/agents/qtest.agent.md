@@ -1,5 +1,5 @@
 ---
-description: "Generate QTest test cases from requirements, Figma designs, or both. Use when: write test cases, QTest, test case generation, create test cases, create module, Figma design, UI test cases"
+description: "Generate QTest test cases from requirements, Figma designs, or both. Use when: write test cases, QTest, create test cases, create module"
 tools: ["qtest-mcp-server/*", "figma/*", "read", "search"]
 argument-hint: "Requirement ID (QTest Requirements tab → Select Requirement → ID is project#id=<ID> in URL), Figma design link, or both"
 ---
