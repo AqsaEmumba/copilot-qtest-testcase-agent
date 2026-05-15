@@ -119,7 +119,7 @@ The system is built as **three decoupled layers**. This separation is intentiona
 **1. Clone the repository**
 
 ```bash
-git clone https://github.com/AqsaEmumba/copilot-qtest-testcase-agent.git
+git clone https://github.com/AqsaEmumba/qtest-testcase-creation-agent.git
 ```
 
 **2. Configure your QTest project ID**
